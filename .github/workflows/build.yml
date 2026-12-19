@@ -1,0 +1,43 @@
+name: Build iOS (unsigned IPA)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (no code signing)
+        run: |
+          xcodebuild \
+            -project CallBlocker.xcodeproj \
+            -scheme CallBlocker \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n1)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry CallBlocker-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CallBlocker-unsigned-ipa
+          path: CallBlocker-unsigned.ipa
