@@ -5,12 +5,12 @@ enum RuleStore {
     private static let fileName = "rules.json"
 
     static var defaults: UserDefaults {
-        UserDefaults(suiteName: AppConfig.appGroup) ?? .standard
+        UserDefaults(suiteName: RuntimeConfig.appGroup) ?? .standard
     }
 
     private static var fileURL: URL? {
         FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: AppConfig.appGroup)?
+            .containerURL(forSecurityApplicationGroupIdentifier: RuntimeConfig.appGroup)?
             .appendingPathComponent(fileName)
     }
 

@@ -29,7 +29,7 @@ final class BlockerViewModel: ObservableObject {
 
     /// Các extension cần bật nhưng đang tắt (đánh số từ 1).
     var missingExtensions: [Int] {
-        (0..<neededSlices).filter { !enabled[$0] }.map { $0 + 1 }
+        (0..<neededSlices).filter { $0 >= enabled.count || !enabled[$0] }.map { $0 + 1 }
     }
 
     // MARK: - CRUD
@@ -86,7 +86,7 @@ final class BlockerViewModel: ObservableObject {
     func refreshStatus() {
         Task {
             var result: [Bool] = []
-            for id in AppConfig.extensionIDs {
+            for id in RuntimeConfig.extensionIDs {
                 result.append(await Self.status(id) == .enabled)
             }
             enabled = result
@@ -103,8 +103,8 @@ final class BlockerViewModel: ObservableObject {
             var errors: [String] = []
             let needed = neededSlices
             // Nạp lần lượt từng extension (nạp song song dễ bị iOS dừng).
-            for (i, id) in AppConfig.extensionIDs.enumerated() {
-                progressText = "Đang nạp phần \(i + 1)/\(AppConfig.extensionCount)…"
+            for (i, id) in RuntimeConfig.extensionIDs.enumerated() {
+                progressText = "Đang nạp phần \(i + 1)/\(RuntimeConfig.extensionIDs.count)…"
                 if let err = await Self.reload(id) {
                     // Extension không cần dùng mà đang tắt thì bỏ qua lỗi
                     if i < needed { errors.append("Chặn Số \(i + 1): " + Self.describe(err)) }
@@ -147,7 +147,7 @@ final class BlockerViewModel: ObservableObject {
            let code = CXErrorCodeCallDirectoryManagerError.Code(rawValue: ns.code) {
             switch code {
             case .extensionDisabled:
-                return "chưa bật. Vào Cài đặt › Điện thoại › Chặn & ID cuộc gọi để bật."
+                return "chưa bật. Vào Cài đặt › Ứng dụng › Điện thoại › Chặn & ID cuộc gọi để bật."
             case .noExtensionFound:
                 return "không tìm thấy extension. Hãy cài lại app."
             case .loadingInterrupted:

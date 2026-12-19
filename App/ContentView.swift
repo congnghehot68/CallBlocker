@@ -16,6 +16,7 @@ struct ContentView: View {
                 rulesSection
                 checkSection
                 settingsSection
+                diagnosticsSection
             }
             .navigationTitle("Chặn Số")
             .toolbar {
@@ -81,7 +82,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Cần bật thêm quyền chặn cuộc gọi", systemImage: "exclamationmark.shield.fill")
                         .foregroundStyle(.orange)
-                    Text("Vào Cài đặt › Điện thoại › Chặn & ID cuộc gọi, rồi bật: "
+                    Text("Vào Cài đặt › Ứng dụng › Điện thoại › Chặn & ID cuộc gọi, rồi bật: "
                          + missing.map { "\"Chặn Số \($0)\"" }.joined(separator: ", ") + ".")
                         .font(.footnote).foregroundStyle(.secondary)
                     if vm.neededSlices > 1 {
@@ -159,6 +160,27 @@ struct ContentView: View {
             Text("Cài đặt")
         } footer: {
             Text("Số bắt đầu bằng 0 sẽ được đổi sang mã quốc gia này (0901… → +84901…).")
+        }
+    }
+
+    private var diagnosticsSection: some View {
+        Section {
+            DisclosureGroup("Thông tin kỹ thuật") {
+                LabeledContent("App Group", value: RuntimeConfig.appGroup)
+                    .font(.caption)
+                LabeledContent("Đọc/ghi dữ liệu chung",
+                               value: RuntimeConfig.appGroupAccessible ? "Được ✅" : "Không ❌")
+                    .font(.caption)
+                ForEach(Array(RuntimeConfig.extensionIDs.enumerated()), id: \.offset) { i, id in
+                    LabeledContent("Chặn Số \(i + 1)", value: id)
+                        .font(.caption2)
+                }
+            }
+        } footer: {
+            if !RuntimeConfig.appGroupAccessible {
+                Text("App không truy cập được App Group nên extension sẽ không đọc được danh sách chặn. Hãy cài lại app (không gỡ extension).")
+                    .foregroundStyle(.red)
+            }
         }
     }
 
