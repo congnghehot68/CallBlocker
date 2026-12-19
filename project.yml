@@ -1,6 +1,6 @@
 name: CallBlocker
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.congnghehot68
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -25,10 +25,10 @@ targets:
       path: App/CallBlocker.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker
     dependencies:
       - target: CallBlockerExtension1
         embed: true
@@ -59,10 +59,10 @@ targets:
       path: Extension/CallBlockerExtension1.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory1
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker.directory1
         PRODUCT_NAME: CallBlockerExtension1
 
   CallBlockerExtension2:
@@ -81,10 +81,10 @@ targets:
       path: Extension/CallBlockerExtension2.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory2
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker.directory2
         PRODUCT_NAME: CallBlockerExtension2
 
   CallBlockerExtension3:
@@ -103,10 +103,10 @@ targets:
       path: Extension/CallBlockerExtension3.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory3
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker.directory3
         PRODUCT_NAME: CallBlockerExtension3
 
   CallBlockerExtension4:
@@ -125,10 +125,10 @@ targets:
       path: Extension/CallBlockerExtension4.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory4
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker.directory4
         PRODUCT_NAME: CallBlockerExtension4
 
   CallBlockerExtension5:
@@ -147,10 +147,10 @@ targets:
       path: Extension/CallBlockerExtension5.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory5
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker.directory5
         PRODUCT_NAME: CallBlockerExtension5
 
   CallBlockerExtension6:
@@ -169,8 +169,8 @@ targets:
       path: Extension/CallBlockerExtension6.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.example.callblocker
+          - group.com.congnghehot68.callblocker
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory6
+        PRODUCT_BUNDLE_IDENTIFIER: com.congnghehot68.callblocker.directory6
         PRODUCT_NAME: CallBlockerExtension6
