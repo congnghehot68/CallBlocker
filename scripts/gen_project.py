@@ -19,8 +19,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.5"
-    CURRENT_PROJECT_VERSION: "6"
+    MARKETING_VERSION: "1.6"
+    CURRENT_PROJECT_VERSION: "7"
     DEVELOPMENT_TEAM: ""          # Điền Team ID của bạn nếu build bằng Xcode
     CODE_SIGN_STYLE: Automatic
 targets:

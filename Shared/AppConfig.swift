@@ -12,10 +12,10 @@ enum AppConfig {
     static let extensionCount = 6
 
     /// Số lượng số tối đa mỗi extension nạp.
-    /// iPhone báo "vượt quá số lượng tối đa" ở mức 2.000.000 → dùng 1.000.000 cho an toàn.
-    static let sliceSize: Int64 = 1_000_000
+    /// Thực tế: 2.000.000 bị iOS từ chối, 1.990.002 nạp được → dùng 1.500.000 cho an toàn.
+    static let sliceSize: Int64 = 1_500_000
 
-    /// Tổng sức chứa: 6 x 1.000.000 = 6.000.000 số.
+    /// Tổng sức chứa: 6 x 1.500.000 = 9.000.000 số.
     static var maxEntries: Int64 { sliceSize * Int64(extensionCount) }
 
     static var extensionIDs: [String] {

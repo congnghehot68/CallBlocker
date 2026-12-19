@@ -158,6 +158,15 @@ struct ContentView: View {
                 if !vm.sharedDataWorks {
                     Text("⚠️ Bản cài này không có kênh chia sẻ dữ liệu (App Group/Keychain), nên số thêm ở đây CHƯA được chặn. Hãy thêm vào file BuiltInRules.txt.")
                         .foregroundStyle(.orange)
+                    if !vm.rules.isEmpty {
+                        Button {
+                            UIPasteboard.general.string = vm.rulesAsText
+                            vm.alertMessage = "Đã sao chép \(vm.rules.count) dòng. Mở file Shared/BuiltInRules.txt trên GitHub, dán vào cuối file rồi Commit."
+                        } label: {
+                            Label("Sao chép để dán vào BuiltInRules.txt", systemImage: "doc.on.doc")
+                        }
+                        .font(.footnote)
+                    }
                 }
                 Text("Tổng cộng: \(vm.mergedTotal.formatted()) số (đã gộp phần trùng).")
                 if vm.overLimit {
@@ -252,7 +261,7 @@ struct ContentView: View {
             DisclosureGroup("Thông tin kỹ thuật") {
                 LabeledContent("App Group", value: RuntimeConfig.appGroup)
                     .font(.caption)
-                LabeledContent("App Group",
+                LabeledContent("Truy cập App Group",
                                value: RuntimeConfig.appGroupAccessible ? "Được ✅" : "Không ❌")
                     .font(.caption)
                 LabeledContent("Kênh chia sẻ", value: vm.channel ?? "Không có ❌")

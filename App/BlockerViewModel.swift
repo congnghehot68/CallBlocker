@@ -33,6 +33,17 @@ final class BlockerViewModel: ObservableObject {
         needsApply = true
     }
 
+    /// Danh sách thêm trong app ở dạng văn bản, mỗi dòng một mẫu (để dán vào BuiltInRules.txt).
+    var rulesAsText: String {
+        rules.filter(\.enabled).map { r -> String in
+            switch r.kind {
+            case .single, .prefix: return r.value
+            case .range: return "\(r.value)-\(r.endValue)"
+            case .count: return "\(r.value) +\(r.endValue)"
+            }
+        }.joined(separator: "\n")
+    }
+
     /// Lần extension nạp gần nhất (đọc từ báo cáo extension gửi về).
     var lastAckText: String? {
         let acks = (0..<AppConfig.extensionCount).compactMap { SharedChannel.readAck(slice: $0) }
