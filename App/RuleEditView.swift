@@ -4,6 +4,7 @@ struct RuleEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State var rule: BlockRule
     let countryCode: String
+    var isException = false
     let onSave: (BlockRule) -> Void
 
     private var result: Result<[NumberInterval], RuleError> {
@@ -93,7 +94,7 @@ struct RuleEditView: View {
                     }
                 }
             }
-            .navigationTitle("Quy tắc chặn")
+            .navigationTitle(isException ? "Bỏ chặn" : "Quy tắc chặn")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

@@ -18,9 +18,11 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
         }
 
         let slice = sliceIndex
-        // Danh sách tích hợp sẵn (luôn có) + danh sách thêm trong app (chỉ có khi App Group hoạt động)
-        let rules = BuiltInRules.load() + (RuntimeConfig.appGroupAccessible ? RuleStore.load() : [])
-        let merged = RuleExpander.mergedIntervals(rules: rules, countryCode: RuleStore.countryCode)
+        // Danh sách tích hợp sẵn (luôn có) + số chặn/bỏ chặn thêm trong app (qua App Group hoặc Keychain)
+        let payload = SharedChannel.load()
+        let cc = payload?.countryCode ?? AppConfig.defaultCountryCode
+        let rules = BuiltInRules.load() + (payload?.rules ?? [])
+        let merged = RuleExpander.mergedIntervals(rules: rules, exceptions: payload?.exceptions ?? [], countryCode: cc)
 
         let skip = Int64(slice) * AppConfig.sliceSize   // bỏ qua bấy nhiêu số đầu
         let limit = AppConfig.sliceSize
@@ -48,6 +50,7 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
         }
 
         RuleStore.recordLoad(slice: slice, count: added)
+        SharedChannel.writeAck(slice: slice, ExtensionAck(count: added, payloadDate: payload?.updatedAt))
         context.completeRequest()
     }
 }

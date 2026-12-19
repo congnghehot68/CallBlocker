@@ -8,23 +8,30 @@ enum RuleStore {
         UserDefaults(suiteName: RuntimeConfig.appGroup) ?? .standard
     }
 
-    private static var fileURL: URL? {
-        // Ưu tiên thư mục App Group (dùng chung với extension);
-        // không có thì lưu riêng trong app để danh sách không bị mất.
+    private static func fileURL(_ name: String) -> URL? {
+        // Ưu tiên thư mục App Group; không có thì lưu riêng trong app để danh sách không bị mất.
         let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: RuntimeConfig.appGroup)
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-        return dir?.appendingPathComponent(fileName)
+        return dir?.appendingPathComponent(name)
     }
 
-    static func load() -> [BlockRule] {
-        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return [] }
+    private static func read(_ name: String) -> [BlockRule] {
+        guard let url = fileURL(name), let data = try? Data(contentsOf: url) else { return [] }
         return (try? JSONDecoder().decode([BlockRule].self, from: data)) ?? []
     }
 
-    static func save(_ rules: [BlockRule]) {
-        guard let url = fileURL, let data = try? JSONEncoder().encode(rules) else { return }
+    private static func write(_ rules: [BlockRule], _ name: String) {
+        guard let url = fileURL(name), let data = try? JSONEncoder().encode(rules) else { return }
         try? data.write(to: url, options: .atomic)
     }
+
+    /// Số/dải chặn thêm trong app.
+    static func load() -> [BlockRule] { read(fileName) }
+    static func save(_ rules: [BlockRule]) { write(rules, fileName) }
+
+    /// Số/dải được bỏ chặn (ngoại lệ).
+    static func loadExceptions() -> [BlockRule] { read("exceptions.json") }
+    static func saveExceptions(_ rules: [BlockRule]) { write(rules, "exceptions.json") }
 
     static var countryCode: String {
         get { defaults.string(forKey: "countryCode") ?? AppConfig.defaultCountryCode }

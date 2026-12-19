@@ -26,19 +26,29 @@ enum RuntimeConfig {
     /// Đọc danh sách App Group trong embedded.mobileprovision của bundle hiện tại
     /// (app hoặc extension đều có file này sau khi ký).
     static func provisionedAppGroups() -> [String] {
+        let groups = provisionedEntitlements["com.apple.security.application-groups"] as? [String] ?? []
+        return groups.filter { !$0.contains("*") }
+    }
+
+    /// Nhóm Keychain trong hồ sơ ký (thường dạng "TEAMID.*").
+    static func provisionedKeychainGroups() -> [String] {
+        provisionedEntitlements["keychain-access-groups"] as? [String] ?? []
+    }
+
+    /// Entitlements trong embedded.mobileprovision của bundle hiện tại.
+    static let provisionedEntitlements: [String: Any] = {
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
               let data = try? Data(contentsOf: url),
               let start = data.range(of: Data("<?xml".utf8)),
               let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex)
-        else { return [] }
+        else { return [:] }
 
         let plistData = data.subdata(in: start.lowerBound..<end.upperBound)
         guard let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil) as? [String: Any],
-              let ent = plist["Entitlements"] as? [String: Any],
-              let groups = ent["com.apple.security.application-groups"] as? [String]
-        else { return [] }
-        return groups.filter { !$0.contains("*") }
-    }
+              let ent = plist["Entitlements"] as? [String: Any]
+        else { return [:] }
+        return ent
+    }()
 
     // MARK: Extension IDs (chỉ dùng trong app)
 

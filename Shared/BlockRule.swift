@@ -264,9 +264,31 @@ enum RuleExpander {
         return out
     }
 
-    static func mergedIntervals(rules: [BlockRule], countryCode: String) -> [NumberInterval] {
+    static func mergedIntervals(rules: [BlockRule], exceptions: [BlockRule] = [], countryCode: String) -> [NumberInterval] {
         let ivs = rules.filter(\.enabled).flatMap { (try? $0.resolveAll(countryCode: countryCode).get()) ?? [] }
-        return merge(ivs)
+        let holes = exceptions.filter(\.enabled).flatMap { (try? $0.resolveAll(countryCode: countryCode).get()) ?? [] }
+        return subtract(merge(ivs), holes)
+    }
+
+    /// Bỏ các khoảng "holes" (số được bỏ chặn) ra khỏi danh sách đã gộp "base".
+    static func subtract(_ base: [NumberInterval], _ holes: [NumberInterval]) -> [NumberInterval] {
+        let h = merge(holes)
+        guard !h.isEmpty else { return base }
+        var out: [NumberInterval] = []
+        out.reserveCapacity(base.count + h.count)
+        var j = 0
+        for iv in base {
+            var s = iv.start
+            while j < h.count && h[j].end < s { j += 1 }
+            var k = j
+            while k < h.count && h[k].start <= iv.end && s <= iv.end {
+                if h[k].start > s { out.append(NumberInterval(start: s, end: h[k].start - 1)) }
+                s = max(s, h[k].end &+ 1)
+                k += 1
+            }
+            if s <= iv.end { out.append(NumberInterval(start: s, end: iv.end)) }
+        }
+        return out
     }
 
     static func totalCount(_ merged: [NumberInterval]) -> Int64 {

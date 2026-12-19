@@ -5,6 +5,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var editingRule: BlockRule?
+    @State private var editingException: BlockRule?
     @State private var showImport = false
     @State private var checkInput = ""
     @State private var checkResult = ""
@@ -15,6 +16,7 @@ struct ContentView: View {
                 statusSection
                 builtInSection
                 rulesSection
+                exceptionsSection
                 checkSection
                 settingsSection
                 diagnosticsSection
@@ -36,6 +38,10 @@ struct ContentView: View {
                             Label("Thêm số đầu + số lượng", systemImage: "plus.square.on.square")
                         }
                         Divider()
+                        Button { editingException = BlockRule(kind: .single, value: "") } label: {
+                            Label("Bỏ chặn một số / dải", systemImage: "phone.arrow.up.right")
+                        }
+                        Divider()
                         Button { vm.addLandlineSpamPreset() } label: {
                             Label("Bộ chặn spam số bàn (02…89…)", systemImage: "shield.lefthalf.filled")
                         }
@@ -50,6 +56,9 @@ struct ContentView: View {
             .safeAreaInset(edge: .bottom) { applyBar }
             .sheet(item: $editingRule) { rule in
                 RuleEditView(rule: rule, countryCode: vm.countryCode) { vm.upsert($0) }
+            }
+            .sheet(item: $editingException) { rule in
+                RuleEditView(rule: rule, countryCode: vm.countryCode, isException: true) { vm.upsertException($0) }
             }
             .sheet(isPresented: $showImport) {
                 BulkImportView(countryCode: vm.countryCode) { vm.addMany($0) }
@@ -95,9 +104,8 @@ struct ContentView: View {
                 }
                 .padding(.vertical, 4)
             }
-            if let d = RuleStore.lastLoadDate {
-                Text("Lần cập nhật gần nhất: \(d.formatted(date: .abbreviated, time: .shortened)) · \(RuleStore.lastLoadTotal.formatted()) số")
-                    .font(.caption).foregroundStyle(.secondary)
+            if let t = vm.lastAckText {
+                Text(t).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -129,10 +137,12 @@ struct ContentView: View {
             if vm.rules.isEmpty {
                 Text("Chưa có số nào. Bấm + để thêm số hoặc dải số cần chặn.")
                     .foregroundStyle(.secondary)
-                Button {
-                    vm.addLandlineSpamPreset()
-                } label: {
-                    Label("Thêm nhanh bộ chặn spam số bàn", systemImage: "shield.lefthalf.filled")
+                if vm.builtInRules.isEmpty {
+                    Button {
+                        vm.addLandlineSpamPreset()
+                    } label: {
+                        Label("Thêm nhanh bộ chặn spam số bàn", systemImage: "shield.lefthalf.filled")
+                    }
                 }
             }
             ForEach(vm.rules) { rule in
@@ -146,7 +156,7 @@ struct ContentView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if !vm.sharedDataWorks {
-                    Text("⚠️ Bản cài bằng Apple ID miễn phí không có App Group, nên các số thêm ở đây CHƯA được chặn. Hãy thêm vào file BuiltInRules.txt.")
+                    Text("⚠️ Bản cài này không có kênh chia sẻ dữ liệu (App Group/Keychain), nên số thêm ở đây CHƯA được chặn. Hãy thêm vào file BuiltInRules.txt.")
                         .foregroundStyle(.orange)
                 }
                 Text("Tổng cộng: \(vm.mergedTotal.formatted()) số (đã gộp phần trùng).")
@@ -158,16 +168,63 @@ struct ContentView: View {
         }
     }
 
+    private var exceptionsSection: some View {
+        Section {
+            if vm.exceptions.isEmpty {
+                Text("Chưa có. Dùng khi muốn nghe một số nằm trong dải bị chặn (ví dụ số bàn quen).")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(vm.exceptions) { rule in
+                RuleRow(rule: rule, countryCode: vm.countryCode, isException: true) { vm.toggle(rule) }
+                    .contentShape(Rectangle())
+                    .onTapGesture { editingException = rule }
+            }
+            .onDelete(perform: vm.deleteException)
+            Button {
+                editingException = BlockRule(kind: .single, value: "")
+            } label: {
+                Label("Thêm số bỏ chặn", systemImage: "plus.circle")
+            }
+        } header: {
+            Text("Bỏ chặn (\(vm.exceptions.count))")
+        } footer: {
+            Text("Số ở đây luôn gọi được, kể cả khi nằm trong danh sách tích hợp sẵn. Vuốt sang trái để xoá.")
+        }
+    }
+
     private var checkSection: some View {
-        Section("Kiểm tra một số") {
+        Section("Kiểm tra / chặn nhanh một số") {
             HStack {
-                TextField("Nhập số cần kiểm tra", text: $checkInput)
+                TextField("Nhập số điện thoại", text: $checkInput)
                     .keyboardType(.phonePad)
                 Button("Kiểm tra") { checkResult = vm.check(checkInput) }
                     .disabled(checkInput.isEmpty)
             }
             if !checkResult.isEmpty {
                 Text(checkResult).font(.footnote)
+            }
+            if !checkInput.isEmpty {
+                HStack {
+                    Button(role: .destructive) {
+                        vm.block(checkInput); checkResult = vm.check(checkInput)
+                    } label: {
+                        Label("Chặn số này", systemImage: "hand.raised.fill")
+                    }
+                    .buttonStyle(.bordered)
+                    Spacer()
+                    Button {
+                        vm.unblock(checkInput); checkResult = vm.check(checkInput)
+                    } label: {
+                        Label("Bỏ chặn", systemImage: "checkmark.circle")
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.green)
+                }
+                .disabled(!vm.sharedDataWorks)
+                if !vm.sharedDataWorks {
+                    Text("Bản cài này không chặn/bỏ chặn thủ công được (không có kênh chia sẻ dữ liệu).")
+                        .font(.caption).foregroundStyle(.orange)
+                }
             }
         }
     }
@@ -195,8 +252,13 @@ struct ContentView: View {
             DisclosureGroup("Thông tin kỹ thuật") {
                 LabeledContent("App Group", value: RuntimeConfig.appGroup)
                     .font(.caption)
-                LabeledContent("Đọc/ghi dữ liệu chung",
+                LabeledContent("App Group",
                                value: RuntimeConfig.appGroupAccessible ? "Được ✅" : "Không ❌")
+                    .font(.caption)
+                LabeledContent("Kênh chia sẻ", value: vm.channel ?? "Không có ❌")
+                    .font(.caption)
+                LabeledContent("Extension đã nhận DS thủ công",
+                               value: vm.extensionReceivedManualList ? "Có ✅" : "Chưa")
                     .font(.caption)
                 ForEach(Array(RuntimeConfig.extensionIDs.enumerated()), id: \.offset) { i, id in
                     LabeledContent("Chặn Số \(i + 1)", value: id)
@@ -204,8 +266,8 @@ struct ContentView: View {
                 }
             }
         } footer: {
-            if !RuntimeConfig.appGroupAccessible {
-                Text("Không có App Group (bình thường khi cài bằng Apple ID miễn phí): chỉ danh sách tích hợp sẵn được chặn.")
+            if !vm.sharedDataWorks {
+                Text("Không có App Group lẫn Keychain dùng chung: chỉ danh sách tích hợp sẵn được chặn.")
                     .foregroundStyle(.orange)
             }
         }
@@ -237,12 +299,13 @@ struct ContentView: View {
 struct RuleRow: View {
     let rule: BlockRule
     let countryCode: String
+    var isException = false
     let onToggle: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .foregroundStyle(rule.enabled ? .red : .gray)
+            Image(systemName: isException ? "checkmark.circle.fill" : icon)
+                .foregroundStyle(rule.enabled ? (isException ? .green : .red) : .gray)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(rule.displayText(countryCode: countryCode))
