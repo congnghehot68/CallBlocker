@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 6
-BUNDLE = "com.example.callblocker"
-GROUP = "group.com.example.callblocker"
+BUNDLE = "com.congnghehot68.callblocker"
+GROUP = "group.com.congnghehot68.callblocker"
 
 out = f"""name: CallBlocker
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.congnghehot68
   deploymentTarget:
     iOS: "16.0"
 settings:
