@@ -1,0 +1,176 @@
+name: CallBlocker
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "3"
+    DEVELOPMENT_TEAM: ""          # Điền Team ID của bạn nếu build bằng Xcode
+    CODE_SIGN_STYLE: Automatic
+targets:
+  CallBlocker:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: App/CallBlocker.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker
+    dependencies:
+      - target: CallBlockerExtension1
+        embed: true
+      - target: CallBlockerExtension2
+        embed: true
+      - target: CallBlockerExtension3
+        embed: true
+      - target: CallBlockerExtension4
+        embed: true
+      - target: CallBlockerExtension5
+        embed: true
+      - target: CallBlockerExtension6
+        embed: true
+
+  CallBlockerExtension1:
+    type: app-extension
+    platform: iOS
+    sources: [Extension, Shared]
+    info:
+      path: Extension/Info1.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số 1"
+        CBSliceIndex: 0
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).CallDirectoryHandler"
+    entitlements:
+      path: Extension/CallBlockerExtension1.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory1
+        PRODUCT_NAME: CallBlockerExtension1
+
+  CallBlockerExtension2:
+    type: app-extension
+    platform: iOS
+    sources: [Extension, Shared]
+    info:
+      path: Extension/Info2.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số 2"
+        CBSliceIndex: 1
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).CallDirectoryHandler"
+    entitlements:
+      path: Extension/CallBlockerExtension2.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory2
+        PRODUCT_NAME: CallBlockerExtension2
+
+  CallBlockerExtension3:
+    type: app-extension
+    platform: iOS
+    sources: [Extension, Shared]
+    info:
+      path: Extension/Info3.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số 3"
+        CBSliceIndex: 2
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).CallDirectoryHandler"
+    entitlements:
+      path: Extension/CallBlockerExtension3.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory3
+        PRODUCT_NAME: CallBlockerExtension3
+
+  CallBlockerExtension4:
+    type: app-extension
+    platform: iOS
+    sources: [Extension, Shared]
+    info:
+      path: Extension/Info4.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số 4"
+        CBSliceIndex: 3
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).CallDirectoryHandler"
+    entitlements:
+      path: Extension/CallBlockerExtension4.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory4
+        PRODUCT_NAME: CallBlockerExtension4
+
+  CallBlockerExtension5:
+    type: app-extension
+    platform: iOS
+    sources: [Extension, Shared]
+    info:
+      path: Extension/Info5.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số 5"
+        CBSliceIndex: 4
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).CallDirectoryHandler"
+    entitlements:
+      path: Extension/CallBlockerExtension5.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory5
+        PRODUCT_NAME: CallBlockerExtension5
+
+  CallBlockerExtension6:
+    type: app-extension
+    platform: iOS
+    sources: [Extension, Shared]
+    info:
+      path: Extension/Info6.plist
+      properties:
+        CFBundleDisplayName: "Chặn Số 6"
+        CBSliceIndex: 5
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).CallDirectoryHandler"
+    entitlements:
+      path: Extension/CallBlockerExtension6.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.callblocker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.callblocker.directory6
+        PRODUCT_NAME: CallBlockerExtension6
