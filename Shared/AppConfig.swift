@@ -3,8 +3,8 @@ import Foundation
 /// Cấu hình chung cho app và extension.
 /// Nếu đổi Bundle ID / App Group trong project.yml thì đổi cả ở đây.
 enum AppConfig {
-    static let appGroup = "group.com.example.callblocker"
-    static let extensionBundlePrefix = "com.example.callblocker.directory"
+    static let appGroup = "group.com.congnghehot68.callblocker"
+    static let extensionBundlePrefix = "com.congnghehot68.callblocker.directory"
 
     /// Số extension chặn cuộc gọi. Mỗi extension nạp một phần danh sách
     /// (iOS dễ dừng một extension nếu nạp quá nhiều số).
