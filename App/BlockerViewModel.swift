@@ -5,6 +5,13 @@ import SwiftUI
 @MainActor
 final class BlockerViewModel: ObservableObject {
     @Published var rules: [BlockRule] = RuleStore.load()
+    /// Danh sách đóng gói sẵn trong app (file Shared/BuiltInRules.txt), chỉ đọc.
+    let builtInRules: [BlockRule] = BuiltInRules.load()
+    /// Extension đọc được danh sách thêm trong app hay không.
+    let sharedDataWorks = RuntimeConfig.appGroupAccessible
+
+    /// Các quy tắc extension thực sự nạp.
+    var effectiveRules: [BlockRule] { builtInRules + (sharedDataWorks ? rules : []) }
     @Published var countryCode: String = RuleStore.countryCode {
         didSet { RuleStore.countryCode = countryCode; needsApply = true }
     }
@@ -17,7 +24,7 @@ final class BlockerViewModel: ObservableObject {
 
     // MARK: - Thống kê
     var mergedTotal: Int64 {
-        RuleExpander.totalCount(RuleExpander.mergedIntervals(rules: rules, countryCode: countryCode))
+        RuleExpander.totalCount(RuleExpander.mergedIntervals(rules: effectiveRules, countryCode: countryCode))
     }
     var overLimit: Bool { mergedTotal > AppConfig.maxEntries }
 
@@ -76,7 +83,7 @@ final class BlockerViewModel: ObservableObject {
     func check(_ raw: String) -> String {
         guard case .success(let s) = PhoneNormalizer.normalize(raw, countryCode: countryCode, allowWildcard: false),
               let n = Int64(s) else { return "Số không hợp lệ." }
-        let hits = rules.filter { $0.enabled && $0.contains(n, countryCode: countryCode) }
+        let hits = effectiveRules.filter { $0.enabled && $0.contains(n, countryCode: countryCode) }
         if hits.isEmpty { return "+\(s) KHÔNG nằm trong danh sách chặn." }
         let names = hits.map { $0.note.isEmpty ? $0.displayText(countryCode: countryCode) : $0.note }
         return "+\(s) bị chặn bởi: " + names.joined(separator: ", ")
@@ -116,7 +123,9 @@ final class BlockerViewModel: ObservableObject {
 
             if errors.isEmpty {
                 needsApply = false
-                var msg = "Đã cập nhật: đang chặn \(RuleStore.lastLoadTotal.formatted()) số."
+                // Không có App Group thì app không đọc được số liệu extension ghi lại → tự tính
+                let count = sharedDataWorks ? RuleStore.lastLoadTotal : min(mergedTotal, AppConfig.maxEntries)
+                var msg = "Đã cập nhật: đang chặn \(count.formatted()) số."
                 if overLimit {
                     msg += "\nDanh sách vượt sức chứa \(AppConfig.maxEntries.formatted()) số nên phần sau bị bỏ qua."
                 }

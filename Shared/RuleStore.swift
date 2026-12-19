@@ -9,9 +9,11 @@ enum RuleStore {
     }
 
     private static var fileURL: URL? {
-        FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: RuntimeConfig.appGroup)?
-            .appendingPathComponent(fileName)
+        // Ưu tiên thư mục App Group (dùng chung với extension);
+        // không có thì lưu riêng trong app để danh sách không bị mất.
+        let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: RuntimeConfig.appGroup)
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        return dir?.appendingPathComponent(fileName)
     }
 
     static func load() -> [BlockRule] {

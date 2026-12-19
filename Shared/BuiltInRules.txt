@@ -1,0 +1,29 @@
+# DANH SÁCH CHẶN TÍCH HỢP SẴN
+# Danh sách này được đóng gói vào app lúc build, nên luôn hoạt động,
+# kể cả khi cài bằng Sideloadly với Apple ID miễn phí (không có App Group).
+#
+# Muốn thêm/bớt: sửa file này trên GitHub -> Commit -> đợi build xong
+# -> tải IPA mới -> cài lại bằng Sideloadly -> mở app bấm "Cập nhật lại danh sách chặn".
+#
+# Mỗi dòng một mục. Dòng bắt đầu bằng # là ghi chú. Các dạng hỗ trợ:
+#   02968995251              một số
+#   0289*******              đầu số (mỗi * là 1 chữ số)
+#   02**899****              * ở giữa: mọi mã vùng
+#   0296899525...            tự thêm * cho đủ độ dài
+#   02968995251-299          từ - đến (viết tắt đuôi)
+#   02968995251 +100         100 số liên tiếp
+# Tổng tối đa 12.000.000 số.
+
+# --- Spam số bàn: <mã vùng> + 89/899 ---
+02**899****
+02489******
+02889******
+02888******
+
+# --- Thêm dải mới bên dưới, ví dụ: ---
+# 027489*****
+# 02858******
+
+# --- Số di động spam ---
+0396595867
+0994322799

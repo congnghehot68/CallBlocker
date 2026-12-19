@@ -18,7 +18,8 @@ final class CallDirectoryHandler: CXCallDirectoryProvider {
         }
 
         let slice = sliceIndex
-        let rules = RuleStore.load()
+        // Danh sách tích hợp sẵn (luôn có) + danh sách thêm trong app (chỉ có khi App Group hoạt động)
+        let rules = BuiltInRules.load() + (RuntimeConfig.appGroupAccessible ? RuleStore.load() : [])
         let merged = RuleExpander.mergedIntervals(rules: rules, countryCode: RuleStore.countryCode)
 
         let skip = Int64(slice) * AppConfig.sliceSize   // bỏ qua bấy nhiêu số đầu

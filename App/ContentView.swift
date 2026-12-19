@@ -13,6 +13,7 @@ struct ContentView: View {
         NavigationStack {
             List {
                 statusSection
+                builtInSection
                 rulesSection
                 checkSection
                 settingsSection
@@ -101,6 +102,28 @@ struct ContentView: View {
         }
     }
 
+    private var builtInSection: some View {
+        Section {
+            ForEach(vm.builtInRules) { rule in
+                HStack(spacing: 12) {
+                    Image(systemName: "lock.shield.fill").foregroundStyle(.red).frame(width: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(rule.displayText(countryCode: vm.countryCode))
+                            .font(.body.monospacedDigit())
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        if case .success(let n) = rule.totalCount(countryCode: vm.countryCode) {
+                            Text("\(n.formatted()) số").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text("Danh sách tích hợp sẵn (\(vm.builtInRules.count))")
+        } footer: {
+            Text("Luôn được chặn. Muốn sửa: sửa file Shared/BuiltInRules.txt trên GitHub, build lại rồi cài lại bằng Sideloadly.")
+        }
+    }
+
     private var rulesSection: some View {
         Section {
             if vm.rules.isEmpty {
@@ -119,9 +142,13 @@ struct ContentView: View {
             }
             .onDelete(perform: vm.delete)
         } header: {
-            Text("Danh sách chặn")
+            Text("Danh sách thêm trong app")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
+                if !vm.sharedDataWorks {
+                    Text("⚠️ Bản cài bằng Apple ID miễn phí không có App Group, nên các số thêm ở đây CHƯA được chặn. Hãy thêm vào file BuiltInRules.txt.")
+                        .foregroundStyle(.orange)
+                }
                 Text("Tổng cộng: \(vm.mergedTotal.formatted()) số (đã gộp phần trùng).")
                 if vm.overLimit {
                     Text("Vượt giới hạn \(AppConfig.maxEntries.formatted()) số — phần dư sẽ không được chặn.")
@@ -178,8 +205,8 @@ struct ContentView: View {
             }
         } footer: {
             if !RuntimeConfig.appGroupAccessible {
-                Text("App không truy cập được App Group nên extension sẽ không đọc được danh sách chặn. Hãy cài lại app (không gỡ extension).")
-                    .foregroundStyle(.red)
+                Text("Không có App Group (bình thường khi cài bằng Apple ID miễn phí): chỉ danh sách tích hợp sẵn được chặn.")
+                    .foregroundStyle(.orange)
             }
         }
     }
